@@ -39,7 +39,7 @@
 {% if view.avatar %}<img class="avatar" src="{{ view.avatar }}" alt="" width="48" height="48" loading="lazy">
 {% else %}<div class="avatar" aria-hidden="true">{{ user.name[:1] | upper }}</div>{% endif %}
 <div class="author-text">
-{% if user.id %}<a class="name" href="{{ links.user_page(user.id) }}" style="color: {{ name_colour(user.colour) }}" data-pagefind-filter="author">{{ user.name }}</a>
+{% if user.id %}<a class="name" href="{{ links.user_page(user.id) }}" style="color: {{ name_colour(user.colour) }}"{% if user.public %} data-pagefind-filter="author"{% endif %}>{{ user.name }}</a>
 {% else %}<span class="name muted">{{ user.name }}</span>{% endif %}
 {% if user.rank %}<span class="small muted">{{ user.rank }}</span>{% endif %}
 {% if user.id %}<span class="tiny muted">{{ user.post_count | number }} posts{% if user.joined %} · since {{ user.joined.year }}{% endif %}</span>{% endif %}

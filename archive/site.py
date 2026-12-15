@@ -119,10 +119,16 @@ class SiteBuilder:
 
     def copy_assets(self) -> None:
         shutil.copytree(ROOT / "static", self.out / "static")
-        for folder in ("files", "avatars", "smilies"):
+        for folder in ("files", "smilies"):
             source = self.archive.data_dir / folder
             if source.exists():
                 shutil.copytree(source, self.out / folder)
+        # Only members who opted in have an avatar; nobody else's picture is published.
+        shown = {user.avatar for user in self.archive.users.values() if user.avatar} & self.archive.avatars
+        if shown:
+            (self.out / "avatars").mkdir()
+            for name in shown:
+                shutil.copy2(self.archive.data_dir / "avatars" / name, self.out / "avatars" / name)
 
     def most_discussed(self, count: int = 5) -> list[Topic]:
         return sorted(self.archive.topics.values(), key=lambda topic: len(topic.posts), reverse=True)[:count]

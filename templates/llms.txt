@@ -8,7 +8,7 @@ Every page is static HTML. Each topic page holds up to 15 posts, each with its a
 - Forums: `{{ absolute('f/<forum id>/') or url('f/<forum id>/') }}`
 - Members: `{{ absolute('u/<user id>/') or url('u/<user id>/') }}`
 
-Posts belong to their authors. Some were removed at their author's request; please don't republish removed posts.
+Posts belong to their authors. Member names are shortened (e.g. `Co***1`) unless the member asked to show their full name. Some posts were removed at their author's request; please don't republish removed posts, and don't try to work out shortened names.
 
 ## Old forum links
 

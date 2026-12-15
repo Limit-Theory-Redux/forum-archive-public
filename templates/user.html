@@ -9,6 +9,7 @@
 <div>
 <h1 style="color: {{ name_colour(user.colour) }}">{{ user.name }}</h1>
 <p class="muted">{% if user.rank %}{{ user.rank }} · {% endif %}{{ user.post_count | number }} posts in the archive{% if user.joined %} · joined {{ user.joined | date }}{% endif %}</p>
+{% if not user.public %}<p class="muted small">Name shortened for privacy. If this is you and you'd like your full name and picture shown: {{ site.removal_contact | safe }}</p>{% endif %}
 </div>
 </div>
 {% if user.topics %}

@@ -2,7 +2,8 @@
 
 Posts keep phpBB's markup. This module points links at the archive's own
 pages, attachments and smilies at the archive's copies, drops anything that
-runs script, and blanks quotes of users removed at their request.
+runs script, blanks quotes of users removed at their request, and shows
+quoted members under the same shortened name as their own posts.
 """
 
 from __future__ import annotations
@@ -26,6 +27,8 @@ IMG_TAG = re.compile(r"<img\b(?![^>]*\sloading=)", re.I)
 QUOTE_OPEN = re.compile(r"<blockquote\b[^>]*>", re.I)
 QUOTE_TAG = re.compile(r"<(/?)blockquote\b[^>]*>", re.I)
 CITE = re.compile(r"\s*(?:<div>)?\s*<cite>(.*?)\s+wrote:", re.I | re.S)
+CITE_NAME = re.compile(r"(<cite>)((?:(?!</cite>).)*?)(\s+wrote:)", re.I | re.S)
+TEXT_NODE = re.compile(r"(^|>)([^<]+)")
 LEADING_INT = re.compile(r"^\d+")
 STYLE = re.compile(r'\sstyle="[^"]*"')
 TEXT_COLOUR = re.compile(r"(?<![-\w])(color:\s*)(#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b)")
@@ -153,6 +156,18 @@ class MessageRewriter:
         out.append(text[position:])
         return "".join(out)
 
+    def _shorten_cites(self, text: str) -> str:
+        """Put a quoted member's shortened name in the quote's "X wrote:" line."""
+        names = self.archive.shortened_names
+        if not names or "<cite>" not in text.lower():
+            return text
+
+        def text_node(match: re.Match[str]) -> str:
+            shown = names.get(html.unescape(match.group(2)).strip())
+            return match.group(1) + html.escape(shown) if shown else match.group(0)
+
+        return CITE_NAME.sub(lambda m: m.group(1) + TEXT_NODE.sub(text_node, m.group(2)) + m.group(3), text)
+
     def rewrite(self, message: str, post_id: int) -> str:
         """The post's HTML, ready to place in a page."""
         text = message
@@ -165,4 +180,4 @@ class MessageRewriter:
         text = ATTRIBUTE.sub(self._attribute, text)
         text = STYLE.sub(_readable_style, text)
         text = IMG_TAG.sub('<img loading="lazy"', text)
-        return self._blank_removed_quotes(text)
+        return self._shorten_cites(self._blank_removed_quotes(text))

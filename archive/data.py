@@ -5,7 +5,9 @@ The data folder (the private data repo) holds:
 - ``parsed/fora``, ``parsed/topics``, ``parsed/users``: the forum as JSON;
 - ``files/``, ``avatars/``, ``smilies/``: attachments and images;
 - ``attachments.json``: attachments listed below a post, by post id;
-- ``removals.toml``: posts and users removed at their request.
+- ``removals.toml``: posts and users removed at their request;
+- ``optin.toml``: members who asked to show their full name and avatar.
+  Everyone else appears under a shortened name, without an avatar.
 """
 
 from __future__ import annotations
@@ -22,6 +24,16 @@ REMOVED_NAME = "Removed user"
 UNKNOWN_NAME = "Former member"
 
 
+def shorten(name: str) -> str:
+    """A member's name as its first two letters, *** and its last letter, for members who haven't opted in.
+
+    Keeping the last letter makes far fewer members share a shortened name
+    than the first letters alone. Names of three letters or fewer keep only
+    their first letter.
+    """
+    return name[:1] + "***" if len(name) <= 3 else name[:2] + "***" + name[-1]
+
+
 @dataclass
 class User:
     """A forum member as shown next to their posts."""
@@ -33,6 +45,7 @@ class User:
     avatar: str
     joined: datetime | None
     removed: bool = False
+    public: bool = False
     post_count: int = 0
     topics: list["Topic"] = field(default_factory=list)
 
@@ -120,6 +133,7 @@ class Archive:
     avatars: set[str]
     smilies: set[str]
     removed_user_names: set[str]
+    shortened_names: dict[str, str]
     data_dir: Path
 
     def user_for(self, post: Post) -> User:
@@ -152,32 +166,46 @@ def _read_json(path: Path) -> dict:
         return json.load(handle)
 
 
-def _load_removals(data_dir: Path) -> tuple[set[int], set[int]]:
-    path = data_dir / "removals.toml"
+def _read_toml(path: Path) -> dict:
     if not path.exists():
-        return set(), set()
+        return {}
     with path.open("rb") as handle:
-        removals = tomllib.load(handle)
-    return {int(i) for i in removals.get("posts", [])}, {int(i) for i in removals.get("users", [])}
+        return tomllib.load(handle)
 
 
-def _load_users(data_dir: Path, removed_users: set[int]) -> dict[int, User]:
+def _load_users(data_dir: Path, removed_users: set[int], public_users: set[int]
+                ) -> tuple[dict[int, User], set[str], dict[str, str]]:
+    """The members, the names of removed members, and real names mapped to shortened ones."""
     users: dict[int, User] = {}
+    removed_names: set[str] = set()
+    shortened: dict[str, str] = {}
     for path in (data_dir / "parsed" / "users").glob("*.json"):
         raw = _read_json(path)
         user_id = int(raw["userId"])
+        real_name = raw.get("name") or ""
         removed = user_id in removed_users
+        public = not removed and user_id in public_users
+        if removed:
+            name = REMOVED_NAME
+            removed_names.add(real_name)
+        elif public or not real_name:
+            name = real_name or UNKNOWN_NAME
+        else:
+            name = shorten(real_name)
+            shortened[real_name] = name
         avatar = (raw.get("avatar") or "").rsplit("avatar=", 1)[-1] if raw.get("avatar") else ""
         users[user_id] = User(
             id=user_id,
-            name=REMOVED_NAME if removed else raw.get("name") or UNKNOWN_NAME,
+            name=name,
             rank="" if removed else raw.get("rank") or "",
             colour="" if removed else raw.get("usernameColour") or "",
-            avatar="" if removed else avatar,
+            avatar=avatar if public else "",
             joined=None if removed else _time(raw.get("registrationTime")),
             removed=removed,
+            public=public,
         )
-    return users
+    removed_names.discard("")
+    return users, removed_names, shortened
 
 
 def _load_topic(raw: dict, removed_posts: set[int], removed_users: set[int]) -> Topic | None:
@@ -201,8 +229,11 @@ def _load_topic(raw: dict, removed_posts: set[int], removed_users: set[int]) -> 
 
 def load(data_dir: Path, topic_limit: int = 0) -> Archive:
     """Load the data folder. ``topic_limit`` keeps only that many topics, for quick test builds."""
-    removed_posts, removed_users = _load_removals(data_dir)
-    users = _load_users(data_dir, removed_users)
+    removals = _read_toml(data_dir / "removals.toml")
+    removed_posts = {int(i) for i in removals.get("posts", [])}
+    removed_users = {int(i) for i in removals.get("users", [])}
+    public_users = {int(i) for i in _read_toml(data_dir / "optin.toml").get("users", [])}
+    users, removed_names, shortened_names = _load_users(data_dir, removed_users, public_users)
     forums: dict[int, Forum] = {}
     for path in (data_dir / "parsed" / "fora").glob("*.json"):
         raw = _read_json(path)
@@ -238,10 +269,6 @@ def load(data_dir: Path, topic_limit: int = 0) -> Archive:
     for path in (data_dir / "files").glob("*.*"):
         if path.stem.isdigit():
             files[int(path.stem)] = path.name
-    removed_names = set()
-    for path in (data_dir / "parsed" / "users").glob("*.json"):
-        if int(path.stem) in removed_users:
-            removed_names.add(_read_json(path).get("name") or "")
     return Archive(
         forums=forums,
         topics=topics,
@@ -251,6 +278,7 @@ def load(data_dir: Path, topic_limit: int = 0) -> Archive:
         files=files,
         avatars={p.name for p in (data_dir / "avatars").glob("*")} if (data_dir / "avatars").exists() else set(),
         smilies={p.name for p in (data_dir / "smilies").glob("*")} if (data_dir / "smilies").exists() else set(),
-        removed_user_names={name for name in removed_names if name},
+        removed_user_names=removed_names,
+        shortened_names=shortened_names,
         data_dir=data_dir,
     )

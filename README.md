@@ -77,6 +77,25 @@ If someone asks for their posts to be erased from the data as well, delete
 them from the JSON and rewrite the data repo's history with
 `git filter-repo`.
 
+## Names and profile pictures
+
+Members appear under a shortened name, their first two letters, `***` and
+their last letter (`Cornflakes_91` becomes `Co***1`; names of three letters
+or fewer keep only their first letter), and without their profile picture. This applies to their posts, topic lists, member pages,
+search results and the "Name wrote:" line of quotes. Names written in the
+text of posts are left as they are.
+
+Members who ask can have their full name and picture shown:
+
+1. Check that the request comes from the member, e.g. from a Discord
+   account the community knows as theirs.
+2. Add their member id (from `/u/<id>/`) to `users` in the data repo's
+   `optin.toml`, and commit.
+3. Run this repo's Deploy workflow.
+
+Only members on the list appear in the search page's author filter, because
+shortened names aren't unique.
+
 ## Settings
 
 Defaults are in `site.toml`; `build.py` options override them:
