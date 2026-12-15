@@ -81,9 +81,11 @@ them from the JSON and rewrite the data repo's history with
 
 Defaults are in `site.toml`; `build.py` options override them:
 
-- `site_url`: the public origin, for canonical links and the sitemap.
+- `site_url`: the public origin, without a path, for canonical links and
+  the sitemap, e.g. `https://limit-theory-redux.github.io`.
 - `base_path`: `/` on a custom domain, `/forum-archive-public/` on
-  `limit-theory-redux.github.io/forum-archive-public/`.
+  `limit-theory-redux.github.io/forum-archive-public/`. Git Bash rewrites a
+  `/path` argument into a Windows path, so set `MSYS_NO_PATHCONV=1` there.
 - `removal_contact`: how to ask for a removal.
 
 ## Importing the backup

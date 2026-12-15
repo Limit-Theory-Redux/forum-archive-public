@@ -7,9 +7,19 @@ Every page is static HTML. Each topic page holds up to 15 posts, each with its a
 - Topics: `{{ absolute('t/<topic id>/') or url('t/<topic id>/') }}`, then `<n>/` for page n
 - Forums: `{{ absolute('f/<forum id>/') or url('f/<forum id>/') }}`
 - Members: `{{ absolute('u/<user id>/') or url('u/<user id>/') }}`
-- Old forum URLs work with the domain swapped, e.g. `viewtopic.php?p=<post id>`
 
 Posts belong to their authors. Some were removed at their author's request; please don't republish removed posts.
+
+## Old forum links
+
+Old forum URLs with this archive's address in place of forums.ltheory.com redirect in a browser, through JavaScript. A fetch without JavaScript gets a 404 page. To resolve one yourself:
+
+- `viewtopic.php?p=<post id>`: fetch `{{ absolute('post-index/') or url('post-index/') }}<post id // 1000>.json`. It maps each post id to `[topic id, page]`. The post is at `t/<topic id>/<page>/#p<post id>`, or `t/<topic id>/#p<post id>` when the page is 1.
+- `viewtopic.php?t=<topic id>&start=<s>`: page `s // 15 + 1` of the topic.
+- `viewforum.php?f=<forum id>&start=<s>`: page `s // 25 + 1` of the forum.
+- `memberlist.php?mode=viewprofile&u=<user id>`: `u/<user id>/`.
+
+Page 1 of a topic or forum has no page number in its URL.
 
 ## Forums
 

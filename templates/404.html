@@ -8,5 +8,9 @@
 <p class="muted">It may have been in a private forum, removed at its author's request, or the link may be mistyped.</p>
 <p><a href="{{ url('') }}">Go to the front page</a> or search above.</p>
 </div>
-<noscript><h1>That page isn't in the archive</h1><p><a href="{{ url('') }}">Go to the front page</a>.</p></noscript>
+<noscript>
+<h1>That page isn't in the archive</h1>
+<p>Old forum links, such as <code>viewtopic.php?p=…</code>, redirect to their archive page with JavaScript. Without it, <a href="{{ url('llms.txt') }}">llms.txt</a> explains how to find the page.</p>
+<p><a href="{{ url('') }}">Go to the front page</a>.</p>
+</noscript>
 {% endblock %}
