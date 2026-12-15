@@ -7,8 +7,13 @@ title = "Limit Theory Forums"
 site_url = ""
 
 # The path the site is served under: "/" on its own domain,
-# "/forum-archive/" on limit-theory-redux.github.io/forum-archive/.
+# "/forum-archive-public/" on limit-theory-redux.github.io/forum-archive-public/.
 base_path = "/"
+
+# Forums kept on the site but left out of search engines, the sitemap, the
+# site's search and the front page's most-discussed list. Subforums follow
+# their parent. 9 is Off-Topic: Everything & Anything, and Games.
+unlisted_forums = [9]
 
 # Shown wherever the site says how to ask for a post to be removed. HTML is allowed.
 removal_contact = "Ask a maintainer in the Limit Theory Redux Discord."

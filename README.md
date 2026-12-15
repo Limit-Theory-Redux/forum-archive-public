@@ -106,6 +106,10 @@ Defaults are in `site.toml`; `build.py` options override them:
   `limit-theory-redux.github.io/forum-archive-public/`. Git Bash rewrites a
   `/path` argument into a Windows path, so set `MSYS_NO_PATHCONV=1` there.
 - `removal_contact`: how to ask for a removal.
+- `unlisted_forums`: forums kept on the site but left out of search engines
+  (`noindex`), the sitemap, `llms.txt`, the site's search and the front
+  page's most-discussed list. Subforums follow their parent. Off-Topic (9)
+  is unlisted.
 
 ## Importing the backup
 

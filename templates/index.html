@@ -25,7 +25,7 @@
 <h2>Browse the forums</h2>
 {% for category in archive.categories() %}
 <div class="group">
-<h3>{{ category.name }}</h3>
+<h3>{{ category.name }}{% if category.id in unlisted_ids %} <span class="muted small">· not in search</span>{% endif %}</h3>
 <div class="table-box">
 <table class="list">
 <thead><tr><th scope="col" style="width: 58%">Forum</th><th scope="col" class="num" style="width: 12%">Topics</th><th scope="col" class="num" style="width: 12%">Posts</th><th scope="col" style="width: 18%">Last post</th></tr></thead>

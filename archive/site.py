@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import shutil
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
@@ -28,6 +28,7 @@ class SiteConfig:
     site_url: str
     base_path: str
     removal_contact: str
+    unlisted_forums: frozenset[int] = field(default_factory=frozenset)
 
 
 def name_colour(colour: str) -> str:
@@ -63,6 +64,11 @@ class SiteBuilder:
         self.out = out
         self.links = LinkMapper(archive, self.url)
         self.rewriter = MessageRewriter(archive, self.links)
+        # Unlisted forums and their subforums: on the site, but not in any search.
+        self.unlisted = {
+            forum.id for forum in archive.forums.values()
+            if any(f.id in config.unlisted_forums for f in archive.trail(forum))
+        }
         self.env = Environment(
             loader=FileSystemLoader(ROOT / "templates"),
             autoescape=select_autoescape(["html", "xml"]),
@@ -77,8 +83,10 @@ class SiteBuilder:
             archive=archive,
             pager=pager,
             name_colour=name_colour,
+            unlisted_ids=self.unlisted,
         )
-        self.pages: list[str] = []
+        self.pages: list[str] = []  # the pages listed in the sitemap
+        self.written = 0
 
     def url(self, path: str) -> str:
         """A link to a site path, under the configured base path."""
@@ -93,6 +101,7 @@ class SiteBuilder:
         target.parent.mkdir(parents=True, exist_ok=True)
         html = self.env.get_template(template).render(canonical=self.absolute(path), **context)
         target.write_text(html, encoding="utf-8")
+        self.written += 1
         if sitemap:
             self.pages.append(path)
 
@@ -131,15 +140,17 @@ class SiteBuilder:
                 shutil.copy2(self.archive.data_dir / "avatars" / name, self.out / "avatars" / name)
 
     def most_discussed(self, count: int = 5) -> list[Topic]:
-        return sorted(self.archive.topics.values(), key=lambda topic: len(topic.posts), reverse=True)[:count]
+        listed = [topic for topic in self.archive.topics.values() if topic.forum_id not in self.unlisted]
+        return sorted(listed, key=lambda topic: len(topic.posts), reverse=True)[:count]
 
     def build_forum(self, forum: Forum) -> None:
         trail = self.archive.trail(forum)
         children = self.archive.children(forum)
+        unlisted = forum.id in self.unlisted
         for page in range(1, forum.page_count + 1):
             path = f"f/{forum.id}/" if page == 1 else f"f/{forum.id}/{page}/"
-            self.write(path, "forum.html", forum=forum, trail=trail, children=children,
-                       page=page, topics=forum.page_topics(page))
+            self.write(path, "forum.html", sitemap=not unlisted, forum=forum, trail=trail, children=children,
+                       page=page, topics=forum.page_topics(page), unlisted=unlisted)
 
     def post_view(self, post: Post) -> dict:
         """What the topic template needs for one post."""
@@ -190,11 +201,13 @@ class SiteBuilder:
     def build_topic(self, topic: Topic) -> None:
         forum = self.archive.forums[topic.forum_id]
         trail = self.archive.trail(forum)
+        unlisted = forum.id in self.unlisted
         for page in range(1, topic.page_count + 1):
             views = [self.post_view(post) for post in topic.page_posts(page)]
             path = f"t/{topic.id}/" if page == 1 else f"t/{topic.id}/{page}/"
-            self.write(path, "topic.html", topic=topic, forum=forum, trail=trail, page=page,
-                       views=views, json_ld=self.structured_data(topic, page, views))
+            self.write(path, "topic.html", sitemap=not unlisted, topic=topic, forum=forum, trail=trail,
+                       page=page, views=views, json_ld=self.structured_data(topic, page, views),
+                       unlisted=unlisted)
 
     def write_post_index(self) -> None:
         """Shards mapping post id to [topic id, page], for old links handled in 404.html."""

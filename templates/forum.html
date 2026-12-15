@@ -8,6 +8,7 @@
 <div>
 <h1>{{ forum.name }}</h1>
 <p class="muted">{{ forum.topics | length | number }} topics · {{ forum.post_count | number }} posts{% if forum.last_time %} · last post {{ forum.last_time | date }}{% endif %}</p>
+{% if unlisted %}<p class="muted small">This forum isn't in the archive's search or in search engines, but its pages and old links still work.</p>{% endif %}
 </div>
 </div>
 {% if children %}

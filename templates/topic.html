@@ -3,7 +3,7 @@
 {% block title %}{{ topic.title }}{% if page > 1 %} (page {{ page }}){% endif %} · {{ forum.name }} · {{ site.title }} archive{% endblock %}
 {% block description %}{{ topic.title }}: {{ topic.posts | length }} posts in {{ forum.name }} on the Limit Theory forums, {{ topic.first.time | date }} to {{ topic.last.time | date }}.{% endblock %}
 {% block head %}<script type="application/ld+json">{{ json_ld | safe }}</script>{% endblock %}
-{% block main_attrs %} data-pagefind-body{% endblock %}
+{% block main_attrs %}{% if not unlisted %} data-pagefind-body{% endif %}{% endblock %}
 {% block content %}
 <div id="old-link" class="old-link" role="status" hidden data-pagefind-ignore>
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>

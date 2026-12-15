@@ -6,6 +6,7 @@
 <title>{% block title %}{{ site.title }} archive{% endblock %}</title>
 <meta name="description" content="{% block description %}A read-only archive of the Limit Theory forums (forums.ltheory.com), 2012 to 2020.{% endblock %}">
 {% if canonical %}<link rel="canonical" href="{{ canonical }}">{% endif %}
+{% if unlisted %}<meta name="robots" content="noindex">{% endif %}
 <link rel="icon" href="{{ url('static/icon.svg') }}" type="image/svg+xml">
 <link rel="stylesheet" href="{{ url('static/site.css') }}">
 {% block head %}{% endblock %}

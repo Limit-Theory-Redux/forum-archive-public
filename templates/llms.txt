@@ -23,10 +23,10 @@ Page 1 of a topic or forum has no page number in its URL.
 
 ## Forums
 
-{% for category in archive.categories() %}
-{% for forum in archive.children(category) %}
+{% for category in archive.categories() if category.id not in unlisted_ids %}
+{% for forum in archive.children(category) if forum.id not in unlisted_ids %}
 - [{{ forum.name }}]({{ absolute('f/%d/' % forum.id) or url('f/%d/' % forum.id) }}): {{ category.name }}, {{ forum.topics | length }} topics
-{% for sub in archive.children(forum) %}
+{% for sub in archive.children(forum) if sub.id not in unlisted_ids %}
 - [{{ sub.name }}]({{ absolute('f/%d/' % sub.id) or url('f/%d/' % sub.id) }}): part of {{ forum.name }}, {{ sub.topics | length }} topics
 {% endfor %}
 {% endfor %}

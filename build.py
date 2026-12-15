@@ -39,6 +39,7 @@ def read_config(args: argparse.Namespace) -> SiteConfig:
         site_url=site_url,
         base_path=base_path,
         removal_contact=settings.get("removal_contact", ""),
+        unlisted_forums=frozenset(int(i) for i in settings.get("unlisted_forums", [])),
     )
 
 
@@ -55,8 +56,8 @@ def main() -> None:
     archive = load(args.data, topic_limit=args.topics)
     builder = SiteBuilder(archive, read_config(args), args.out)
     builder.build()
-    print(f"{len(archive.topics)} topics, {len(archive.posts)} posts, {len(builder.pages)} pages "
-          f"in {time.perf_counter() - started:.0f}s -> {args.out}")
+    print(f"{len(archive.topics)} topics, {len(archive.posts)} posts, {builder.written} pages "
+          f"({len(builder.pages)} listed) in {time.perf_counter() - started:.0f}s -> {args.out}")
 
 
 if __name__ == "__main__":
