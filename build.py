@@ -40,6 +40,7 @@ def read_config(args: argparse.Namespace) -> SiteConfig:
         base_path=base_path,
         removal_contact=settings.get("removal_contact", ""),
         unlisted_forums=frozenset(int(i) for i in settings.get("unlisted_forums", [])),
+        most_discussed_forums=frozenset(int(i) for i in settings.get("most_discussed_forums", [])),
     )
 
 

@@ -15,5 +15,10 @@ base_path = "/"
 # their parent. 9 is Off-Topic: Everything & Anything, and Games.
 unlisted_forums = [9]
 
+# Forums the front page's most-discussed list draws from, with their subforums;
+# empty for all listed forums. These are the design forums: Announcements (11),
+# Suggestions (5), Technical (6), Scripting & Modding (28) and Dev Logs (30).
+most_discussed_forums = [11, 5, 6, 28, 30]
+
 # Shown wherever the site says how to ask for a post to be removed. HTML is allowed.
 removal_contact = "Ask a maintainer in the Limit Theory Redux Discord."

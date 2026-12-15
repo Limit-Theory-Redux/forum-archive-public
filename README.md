@@ -110,6 +110,9 @@ Defaults are in `site.toml`; `build.py` options override them:
   (`noindex`), the sitemap, `llms.txt`, the site's search and the front
   page's most-discussed list. Subforums follow their parent. Off-Topic (9)
   is unlisted.
+- `most_discussed_forums`: the forums the front page's most-discussed list
+  draws from, with their subforums. It's set to the design forums, so forum
+  games and role-play don't fill it.
 
 ## Importing the backup
 

@@ -29,6 +29,7 @@ class SiteConfig:
     base_path: str
     removal_contact: str
     unlisted_forums: frozenset[int] = field(default_factory=frozenset)
+    most_discussed_forums: frozenset[int] = field(default_factory=frozenset)
 
 
 def name_colour(colour: str) -> str:
@@ -65,10 +66,7 @@ class SiteBuilder:
         self.links = LinkMapper(archive, self.url)
         self.rewriter = MessageRewriter(archive, self.links)
         # Unlisted forums and their subforums: on the site, but not in any search.
-        self.unlisted = {
-            forum.id for forum in archive.forums.values()
-            if any(f.id in config.unlisted_forums for f in archive.trail(forum))
-        }
+        self.unlisted = self.with_subforums(config.unlisted_forums)
         self.env = Environment(
             loader=FileSystemLoader(ROOT / "templates"),
             autoescape=select_autoescape(["html", "xml"]),
@@ -87,6 +85,13 @@ class SiteBuilder:
         )
         self.pages: list[str] = []  # the pages listed in the sitemap
         self.written = 0
+
+    def with_subforums(self, forum_ids: frozenset[int]) -> set[int]:
+        """The given forums and every forum below them."""
+        return {
+            forum.id for forum in self.archive.forums.values()
+            if any(f.id in forum_ids for f in self.archive.trail(forum))
+        }
 
     def url(self, path: str) -> str:
         """A link to a site path, under the configured base path."""
@@ -140,8 +145,13 @@ class SiteBuilder:
                 shutil.copy2(self.archive.data_dir / "avatars" / name, self.out / "avatars" / name)
 
     def most_discussed(self, count: int = 5) -> list[Topic]:
-        listed = [topic for topic in self.archive.topics.values() if topic.forum_id not in self.unlisted]
-        return sorted(listed, key=lambda topic: len(topic.posts), reverse=True)[:count]
+        """The longest topics in the most-discussed forums (any listed forum if none are set)."""
+        chosen = self.with_subforums(self.config.most_discussed_forums)
+        topics = [
+            topic for topic in self.archive.topics.values()
+            if topic.forum_id not in self.unlisted and (not chosen or topic.forum_id in chosen)
+        ]
+        return sorted(topics, key=lambda topic: len(topic.posts), reverse=True)[:count]
 
     def build_forum(self, forum: Forum) -> None:
         trail = self.archive.trail(forum)
