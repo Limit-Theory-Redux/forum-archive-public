@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ user.name }} · {{ site.title }} archive{% endblock %}
+{% block description %}{{ user.name }} on the Limit Theory forums: {{ user.post_count }} posts, archived.{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb"><a href="{{ url('') }}">Archive</a><span aria-hidden="true">›</span><span aria-current="page">Members</span></nav>
+<div class="profile">
+{% if user.avatar in archive.avatars %}<img class="avatar avatar-big" src="{{ url('avatars/' + user.avatar) }}" alt="" width="96" height="96">
+{% else %}<div class="avatar avatar-big" aria-hidden="true">{{ user.name[:1] | upper }}</div>{% endif %}
+<div>
+<h1 style="color: {{ name_colour(user.colour) }}">{{ user.name }}</h1>
+<p class="muted">{% if user.rank %}{{ user.rank }} · {% endif %}{{ user.post_count | number }} posts in the archive{% if user.joined %} · joined {{ user.joined | date }}{% endif %}</p>
+</div>
+</div>
+{% if user.topics %}
+<h2>Topics they started</h2>
+<div class="table-box">
+<table class="list">
+<thead><tr><th scope="col" style="width: 58%">Topic</th><th scope="col" style="width: 24%">Forum</th><th scope="col" class="num" style="width: 18%">Posts</th></tr></thead>
+<tbody>
+{% for topic in user.topics %}
+<tr>
+<th scope="row"><a class="strong" href="{{ links.topic_page(topic.id) }}">{{ topic.title }}</a><div class="sub">{{ topic.first.time | date }}</div></th>
+<td class="muted">{{ archive.forums[topic.forum_id].name }}</td>
+<td class="num">{{ topic.posts | length | number }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

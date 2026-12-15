@@ -1,0 +1,23 @@
+# {{ site.title }} archive
+
+> A read-only archive of the Limit Theory forums (forums.ltheory.com), with {{ "{:,}".format(total_posts) }} public posts from November 2012 to November 2020. Limit Theory was a procedurally generated space game by Josh Parnell; the community now develops Limit Theory Redux.
+
+Every page is static HTML. Each topic page holds up to 15 posts, each with its author, date and an anchor `#p<post id>`.
+
+- Topics: `{{ absolute('t/<topic id>/') or url('t/<topic id>/') }}`, then `<n>/` for page n
+- Forums: `{{ absolute('f/<forum id>/') or url('f/<forum id>/') }}`
+- Members: `{{ absolute('u/<user id>/') or url('u/<user id>/') }}`
+- Old forum URLs work with the domain swapped, e.g. `viewtopic.php?p=<post id>`
+
+Posts belong to their authors. Some were removed at their author's request; please don't republish removed posts.
+
+## Forums
+
+{% for category in archive.categories() %}
+{% for forum in archive.children(category) %}
+- [{{ forum.name }}]({{ absolute('f/%d/' % forum.id) or url('f/%d/' % forum.id) }}): {{ category.name }}, {{ forum.topics | length }} topics
+{% for sub in archive.children(forum) %}
+- [{{ sub.name }}]({{ absolute('f/%d/' % sub.id) or url('f/%d/' % sub.id) }}): part of {{ forum.name }}, {{ sub.topics | length }} topics
+{% endfor %}
+{% endfor %}
+{% endfor %}

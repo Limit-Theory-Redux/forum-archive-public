@@ -1,0 +1,27 @@
+{% macro breadcrumb(trail, current=True) %}
+<nav class="crumbs" aria-label="Breadcrumb">
+<a href="{{ url('') }}">Archive</a>
+{% for forum in trail %}
+<span aria-hidden="true">›</span>
+{% if forum.parent_id is none %}<a href="{{ url('') }}#forums">{{ forum.name }}</a>
+{% elif loop.last and current %}<span aria-current="page">{{ forum.name }}</span>
+{% else %}<a href="{{ links.forum_page(forum.id) }}">{{ forum.name }}</a>
+{% endif %}
+{% endfor %}
+</nav>
+{% endmacro %}
+
+{% macro page_nav(current, total, kind, item_id, label) %}
+{% set href = links.topic_page if kind == "topic" else links.forum_page %}
+{% if total > 1 %}
+<nav class="pages" aria-label="{{ label }}">
+{% for page in pager(current, total) %}
+{% if page is none %}<span class="gap">…</span>
+{% elif page == current %}<span class="page current" aria-current="page">{{ page }}</span>
+{% else %}<a class="page" href="{{ href(item_id, page) }}">{{ page }}</a>
+{% endif %}
+{% endfor %}
+{% if current < total %}<a class="page wide" href="{{ href(item_id, current + 1) }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}

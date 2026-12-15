@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "_macros.html" import breadcrumb, page_nav %}
+{% block title %}{{ forum.name }}{% if page > 1 %} (page {{ page }}){% endif %} · {{ site.title }} archive{% endblock %}
+{% block description %}Topics in {{ forum.name }} on the Limit Theory forums, archived.{% endblock %}
+{% block content %}
+{{ breadcrumb(trail) }}
+<div class="heading-row">
+<div>
+<h1>{{ forum.name }}</h1>
+<p class="muted">{{ forum.topics | length | number }} topics · {{ forum.post_count | number }} posts{% if forum.last_time %} · last post {{ forum.last_time | date }}{% endif %}</p>
+</div>
+</div>
+{% if children %}
+<div class="table-box">
+<table class="list">
+<thead><tr><th scope="col" style="width: 58%">Forum</th><th scope="col" class="num" style="width: 12%">Topics</th><th scope="col" class="num" style="width: 12%">Posts</th><th scope="col" style="width: 18%">Last post</th></tr></thead>
+<tbody>
+{% for child in children %}
+<tr>
+<th scope="row"><a class="strong" href="{{ links.forum_page(child.id) }}">{{ child.name }}</a></th>
+<td class="num">{{ child.topics | length | number }}</td>
+<td class="num">{{ child.post_count | number }}</td>
+<td class="muted">{{ child.last_time | date }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% endif %}
+{% if topics %}
+<div class="table-box">
+<table class="list">
+<thead><tr><th scope="col" style="width: 62%">Topic</th><th scope="col" class="num" style="width: 12%">Replies</th><th scope="col" style="width: 26%">Last post</th></tr></thead>
+<tbody>
+{% for topic in topics %}
+{% set starter = archive.user_for(topic.first) %}
+{% set last_user = archive.user_for(topic.last) %}
+<tr>
+<th scope="row"><a class="strong topic-title" href="{{ links.topic_page(topic.id) }}">{{ topic.title }}</a>
+<div class="sub">by {{ starter.name }} · {{ topic.first.time | date }}{% if topic.page_count > 1 %} · pages
+{% for p in pager(1, topic.page_count) %}{% if p is none %} …{% else %} <a href="{{ links.topic_page(topic.id, p) }}">{{ p }}</a>{% endif %}{% endfor %}{% endif %}</div>
+</th>
+<td class="num">{{ (topic.posts | length - 1) | number }}</td>
+<td><div>{{ topic.last.time | date }}</div><div class="sub">by {{ last_user.name }}</div></td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+<div class="pager-row">
+<span class="muted">Page {{ page }} of {{ forum.page_count }}</span>
+{{ page_nav(page, forum.page_count, "forum", forum.id, "Forum pages") }}
+</div>
+{% endif %}
+{% endblock %}

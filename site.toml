@@ -1,0 +1,14 @@
+# Site settings. Command-line options to build.py override these.
+
+title = "Limit Theory Forums"
+
+# The public origin, without a trailing slash, e.g. "https://forums.ltredux.org".
+# Needed for sitemap.xml and canonical links; leave empty for local builds.
+site_url = ""
+
+# The path the site is served under: "/" on its own domain,
+# "/forum-archive/" on limit-theory-redux.github.io/forum-archive/.
+base_path = "/"
+
+# Shown wherever the site says how to ask for a post to be removed. HTML is allowed.
+removal_contact = "Ask a maintainer in the Limit Theory Redux Discord."

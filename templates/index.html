@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block header_search %}{% endblock %}
+{% block content %}
+<section class="hero">
+<h1>Search eight years of Limit Theory discussion</h1>
+<p class="lead">A read-only archive of forums.ltheory.com: every public post from November 2012 to November 2020.</p>
+<form class="search-big" role="search" action="{{ url('search/') }}" method="get">
+<label class="sr-only" for="q">Search the archive</label>
+<div class="search-field">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+<input id="q" name="q" type="search" placeholder="Search posts and topics, e.g. sensors" autofocus>
+</div>
+<button class="button button-big" type="submit">Search</button>
+</form>
+<div class="chips">
+<span>Try</span>
+{% for term in ["sensors", "Heisenberg Drive", "jumpgates", "procedural greeble"] %}
+<a class="chip" href="{{ url('search/') }}?q={{ term | urlencode }}">{{ term }}</a>
+{% endfor %}
+</div>
+<p class="stats">{{ archive.topics | length | number }} topics · {{ archive.posts | length | number }} posts · {{ archive.users | length | number }} members</p>
+</section>
+<div class="columns">
+<section id="forums" class="col-main">
+<h2>Browse the forums</h2>
+{% for category in archive.categories() %}
+<div class="group">
+<h3>{{ category.name }}</h3>
+<div class="table-box">
+<table class="list">
+<thead><tr><th scope="col" style="width: 58%">Forum</th><th scope="col" class="num" style="width: 12%">Topics</th><th scope="col" class="num" style="width: 12%">Posts</th><th scope="col" style="width: 18%">Last post</th></tr></thead>
+<tbody>
+{% for forum in archive.children(category) %}
+<tr>
+<th scope="row"><a class="strong" href="{{ links.forum_page(forum.id) }}">{{ forum.name }}</a>
+{% set subs = archive.children(forum) %}
+{% if subs %}<div class="sub">Also: {% for sub in subs %}<a href="{{ links.forum_page(sub.id) }}">{{ sub.name }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</div>{% endif %}
+</th>
+<td class="num">{{ forum.topics | length | number }}</td>
+<td class="num">{{ forum.post_count | number }}</td>
+<td class="muted">{{ forum.last_time | date }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</div>
+{% endfor %}
+</section>
+<aside class="col-side">
+<h2>Most discussed</h2>
+<ol class="boxed-list">
+{% for topic in most_discussed %}
+<li><a class="strong" href="{{ links.topic_page(topic.id) }}">{{ topic.title }}</a><div class="sub">{{ archive.forums[topic.forum_id].name }} · {{ topic.posts | length | number }} posts</div></li>
+{% endfor %}
+</ol>
+<div id="about" class="about">
+<h2>About this archive</h2>
+<p>Kept by the Limit Theory Redux community. Posts belong to their authors; nothing here can be edited.</p>
+<p>Old links still work: swap <code>forums.ltheory.com</code> for this site's address.</p>
+<p><strong>Want a post or your account removed?</strong> {{ site.removal_contact | safe }}</p>
+</div>
+</aside>
+</div>
+{% endblock %}

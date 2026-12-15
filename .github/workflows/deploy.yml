@@ -1,0 +1,67 @@
+# Build the archive from the private data repo and publish it to GitHub Pages.
+#
+# Needs, in this repo's settings:
+# - secret DATA_DEPLOY_KEY: the private half of a read-only deploy key on
+#   Limit-Theory-Redux/forum-archive (the data repo);
+# - Pages source set to "GitHub Actions";
+# - optional variables SITE_URL (e.g. https://forums.ltredux.org) and
+#   BASE_PATH (e.g. /forum-archive-public/ when served without a custom domain).
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  repository_dispatch:
+    types: [data-updated]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out the data repo
+        uses: actions/checkout@v4
+        with:
+          repository: Limit-Theory-Redux/forum-archive
+          ssh-key: ${{ secrets.DATA_DEPLOY_KEY }}
+          path: data
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build the site
+        run: |
+          pip install -r requirements.txt
+          python build.py --data data --out site \
+            --site-url "${{ vars.SITE_URL }}" \
+            --base-path "${{ vars.BASE_PATH || '/' }}"
+
+      - name: Build the search index
+        run: npx -y pagefind@1 --site site
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

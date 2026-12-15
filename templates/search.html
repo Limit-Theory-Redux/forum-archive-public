@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Search · {{ site.title }} archive{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url('pagefind/pagefind-ui.css') }}">
+<meta name="robots" content="noindex">{% endblock %}
+{% block header_search %}{% endblock %}
+{% block content %}
+<h1 class="search-title">Search the archive</h1>
+<div id="search" class="pagefind-host"></div>
+<noscript><p>Search needs JavaScript. You can still <a href="{{ url('') }}#forums">browse the forums</a>.</p></noscript>
+<script src="{{ url('pagefind/pagefind-ui.js') }}"></script>
+<script src="{{ url('static/search.js') }}"></script>
+{% endblock %}

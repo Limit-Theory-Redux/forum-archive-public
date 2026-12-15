@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_macros.html" import breadcrumb, page_nav %}
+{% block title %}{{ topic.title }}{% if page > 1 %} (page {{ page }}){% endif %} · {{ forum.name }} · {{ site.title }} archive{% endblock %}
+{% block description %}{{ topic.title }}: {{ topic.posts | length }} posts in {{ forum.name }} on the Limit Theory forums, {{ topic.first.time | date }} to {{ topic.last.time | date }}.{% endblock %}
+{% block head %}<script type="application/ld+json">{{ json_ld | safe }}</script>{% endblock %}
+{% block main_attrs %} data-pagefind-body{% endblock %}
+{% block content %}
+<div id="old-link" class="old-link" role="status" hidden data-pagefind-ignore>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+<span>You followed an old forum link, <code id="old-link-url"></code>. It now lives here.</span>
+<button type="button" class="button-quiet" id="old-link-dismiss">Dismiss</button>
+</div>
+<div data-pagefind-ignore>{{ breadcrumb(trail, current=False) }}</div>
+<div hidden data-pagefind-ignore>
+<span data-pagefind-filter="forum">{{ forum.name }}</span>
+<span data-pagefind-sort="date">{{ topic.page_posts(page)[0].time.isoformat() }}</span>
+<span data-pagefind-meta="title">{{ topic.title }}{% if page > 1 %} (page {{ page }}){% endif %}</span>
+</div>
+<div class="heading-row topic-head">
+<div>
+<h1>{{ topic.title }}</h1>
+<p class="muted" data-pagefind-ignore>{{ topic.posts | length | number }} posts · {{ topic.first.time | date }} – {{ topic.last.time | date }}{% if topic.page_count > 1 %} · page {{ page }} of {{ topic.page_count }}{% endif %}</p>
+</div>
+<div data-pagefind-ignore>{{ page_nav(page, topic.page_count, "topic", topic.id, "Topic pages") }}</div>
+</div>
+{% for view in views %}
+{% set post = view.post %}
+{% set user = view.user %}
+<article class="post{% if view.removed %} post-removed{% endif %}">
+<h2 class="sr-only" id="p{{ post.id }}">#{{ post.number }}{% if not view.removed %} by {{ user.name }}{% endif %}</h2>
+{% if view.removed %}
+<div class="author" data-pagefind-ignore><div class="avatar avatar-removed" aria-hidden="true"></div><span class="muted small">Removed</span></div>
+<div class="post-main" data-pagefind-ignore>
+<div class="post-head"><time datetime="{{ post.time.isoformat() }}">{{ post.time | date }}</time><a href="#p{{ post.id }}">#{{ post.number }}</a></div>
+<p class="removed-note">This post was removed at its author's request.</p>
+</div>
+{% else %}
+<div class="author" data-pagefind-ignore>
+{% if view.avatar %}<img class="avatar" src="{{ view.avatar }}" alt="" width="48" height="48" loading="lazy">
+{% else %}<div class="avatar" aria-hidden="true">{{ user.name[:1] | upper }}</div>{% endif %}
+<div class="author-text">
+{% if user.id %}<a class="name" href="{{ links.user_page(user.id) }}" style="color: {{ name_colour(user.colour) }}" data-pagefind-filter="author">{{ user.name }}</a>
+{% else %}<span class="name muted">{{ user.name }}</span>{% endif %}
+{% if user.rank %}<span class="small muted">{{ user.rank }}</span>{% endif %}
+{% if user.id %}<span class="tiny muted">{{ user.post_count | number }} posts{% if user.joined %} · since {{ user.joined.year }}{% endif %}</span>{% endif %}
+</div>
+</div>
+<div class="post-main">
+<div class="post-head" data-pagefind-ignore>
+<time datetime="{{ post.time.isoformat() }}">{{ post.time | datetime }}</time>
+<span class="post-links"><a href="#p{{ post.id }}">#{{ post.number }}</a><button type="button" class="copy-link" data-anchor="p{{ post.id }}">Copy link</button></span>
+<span hidden data-pagefind-filter="year">{{ post.time.year }}</span>
+</div>
+<div class="post-body">{{ view.html | safe }}</div>
+</div>
+{% endif %}
+</article>
+{% endfor %}
+<div class="pager-row" data-pagefind-ignore>
+<span class="muted">Page {{ page }} of {{ topic.page_count }}</span>
+{{ page_nav(page, topic.page_count, "topic", topic.id, "Topic pages, bottom") }}
+</div>
+{% endblock %}

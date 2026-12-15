@@ -1,0 +1,6 @@
+# Built site and Pagefind output
+site/
+
+# Python
+__pycache__/
+.venv/
