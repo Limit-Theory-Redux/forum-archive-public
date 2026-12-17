@@ -83,6 +83,13 @@
     return node;
   }
 
+  // Pagefind gives titles HTML-escaped ("R&amp;D"); this returns the text.
+  function unescapeHtml(html) {
+    var box = document.createElement("textarea");
+    box.innerHTML = html || "";
+    return box.value;
+  }
+
   function plural(count, noun) {
     return count.toLocaleString("en") + " " + noun + (count === 1 ? "" : "s");
   }
@@ -105,10 +112,20 @@
     return sorted[0] === sorted[sorted.length - 1] ? sorted[0] : sorted[0] + "–" + sorted[sorted.length - 1];
   }
 
-  // A post's heading reads "#17 by Name · 14 Jan 2014".
+  // A post's heading reads "#17 by Name · 14 Jan 2014", or "#17 · 14 Jan 2014"
+  // for a removed post.
   function postParts(title) {
-    var match = /^#(\d+)(?: by (.*)| · (.*))?$/.exec(title || "");
-    return match ? { number: parseInt(match[1], 10), who: match[2] || match[3] || "" } : { number: 0, who: title || "" };
+    var text = unescapeHtml(title);
+    var match = /^#(\d+)(?: by (.*?))?(?: · ([^·]*))?$/.exec(text);
+    if (!match) { return { number: 0, name: "", who: text }; }
+    var name = match[2] || "";
+    return { number: parseInt(match[1], 10), name: name, who: [name, match[3]].filter(Boolean).join(" · ") };
+  }
+
+  // The author filter picks pages the member posted on. With words to
+  // match as well, only that member's own posts count as matches.
+  function onlyAuthor() {
+    return Boolean(state.author && state.q.trim());
   }
 
   function postsOf(page) {
@@ -117,17 +134,20 @@
       .map(function (sub) {
         var parts = postParts(sub.title);
         var hits = (sub.locations || []).length;
-        return { url: sub.url, number: parts.number, who: parts.who, excerpt: sub.excerpt, hits: hits };
-      });
+        return { url: sub.url, number: parts.number, name: parts.name, who: parts.who, excerpt: sub.excerpt, hits: hits };
+      })
+      .filter(function (post) { return !onlyAuthor() || post.name === state.author; });
   }
 
   function topicTitle(page) {
-    return (page.meta.title || "").replace(/ \(page \d+\)$/, "");
+    return unescapeHtml(page.meta.title).replace(/ \(page \d+\)$/, "");
   }
 
   function groupByTopic(pages) {
     var topics = new Map();
     pages.forEach(function (page) {
+      var posts = postsOf(page);
+      if (onlyAuthor() && !posts.length) { return; }
       var match = /\/t\/(\d+)\/(?:(\d+)\/)?/.exec(page.url);
       var key = match ? match[1] : page.url;
       var topic = topics.get(key);
@@ -140,7 +160,7 @@
       }
       topic.pages.push(match && match[2] ? parseInt(match[2], 10) : 1);
       (page.filters.year || []).forEach(function (year) { topic.years.add(year); });
-      topic.posts = topic.posts.concat(postsOf(page));
+      topic.posts = topic.posts.concat(posts);
     });
     topics.forEach(function (topic) {
       topic.posts.sort(function (a, b) { return a.number - b.number; });
@@ -228,7 +248,7 @@
     pages.forEach(function (page) {
       var posts = postsOf(page);
       var context = { topic: topicTitle(page), forum: (page.filters.forum || [])[0] || "", topicUrl: page.url };
-      if (!posts.length) {
+      if (!posts.length && !onlyAuthor()) {
         posts = [{ url: page.url, number: 0, who: "", excerpt: page.excerpt }];
       }
       posts.forEach(function (post) { rows.push(Object.assign({}, post, context)); });
@@ -259,14 +279,21 @@
     var end = start + pages.length;
     els.count.textContent = plural(total, state.q.trim() ? "matching page" : "page");
     var list = el("div", "result-list");
+    var range = "Results " + (start + 1) + "–" + end;
+    var by = onlyAuthor() ? " by " + state.author : "";
     if (state.view === "posts") {
       var rows = postRows(pages);
-      els.range.textContent = "Results " + (start + 1) + "–" + end + ": " + plural(rows.length, "post");
+      els.range.textContent = range + ": " + plural(rows.length, "post") + by;
       rows.forEach(function (post) { list.append(postRow(post)); });
     } else {
       var topics = groupByTopic(pages);
-      els.range.textContent = "Results " + (start + 1) + "–" + end + ", in " + plural(topics.length, "topic");
+      var posts = topics.reduce(function (sum, topic) { return sum + topic.posts.length; }, 0);
+      els.range.textContent = range + (by ? ": " + plural(posts, "post") + by + " in " : ", in ") + plural(topics.length, "topic");
       topics.forEach(function (topic) { list.append(topicRow(topic)); });
+    }
+    if (!list.childElementCount) {
+      els.results.append(el("p", "no-results", "None of their posts on these pages match. The next pages may have some."));
+      return;
     }
     els.results.append(list);
   }
@@ -385,6 +412,7 @@
     }
     var options = { filters: filters };
     if (state.sort) { options.sort = { date: state.sort === "new" ? "desc" : "asc" }; }
+    if (!els.results.childElementCount) { els.count.textContent = "Searching…"; }
     els.results.setAttribute("aria-busy", "true");
     var response = await pagefind.search(term || null, options);
     if (token !== run) { return; }

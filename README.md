@@ -45,9 +45,11 @@ missing paths, as Pages does, so old links such as
 - **Search:** `/search/?q=…`. `static/search.js` runs Pagefind's search
   API and lists 50 matching pages per screen: one row per topic, with the
   matching posts one line each under it, or one line per post. Filters for
-  forum, year and author; sort by date. The address keeps the query,
-  filters, sort, view and screen (`forum=`, `year=`, `author=`, `sort=new`
-  or `old`, `view=posts`, `page=`), so a search can be linked.
+  forum, year and author; sort by date. The author filter picks the pages a
+  member posted on; with words to match as well, only their own posts are
+  listed and counted. The address keeps the query, filters, sort, view and
+  screen (`forum=`, `year=`, `author=`, `sort=new` or `old`, `view=posts`,
+  `page=`), so a search can be linked.
 - **Static files:** the pages link `static/` files with a hash of their
   contents (`site.css?v=…`), so browsers fetch them again after a change.
 - **`404.html`:** sends old phpBB links (`viewtopic.php?p=…&t=…&start=…`,
