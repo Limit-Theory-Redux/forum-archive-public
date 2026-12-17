@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Not found · {{ site.title }} archive{% endblock %}
 {% block head %}<meta name="robots" content="noindex">
-<script src="{{ url('static/router.js') }}"></script>{% endblock %}
+<script src="{{ asset('router.js') }}"></script>{% endblock %}
 {% block content %}
 <div id="not-found" class="not-found" hidden>
 <h1>That page isn't in the archive</h1>

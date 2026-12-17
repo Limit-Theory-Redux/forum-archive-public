@@ -42,8 +42,14 @@ missing paths, as Pages does, so old links such as
   forum's own page size, so old `start=` offsets map one to one. Each post
   has the anchor `#p<post id>`.
 - **Members:** `/u/<user id>/`.
-- **Search:** `/search/?q=…`, with Pagefind and filters for forum, author
-  and year.
+- **Search:** `/search/?q=…`. `static/search.js` runs Pagefind's search
+  API and lists 50 matching pages per screen: one row per topic, with the
+  matching posts one line each under it, or one line per post. Filters for
+  forum, year and author; sort by date. The address keeps the query,
+  filters, sort, view and screen (`forum=`, `year=`, `author=`, `sort=new`
+  or `old`, `view=posts`, `page=`), so a search can be linked.
+- **Static files:** the pages link `static/` files with a hash of their
+  contents (`site.css?v=…`), so browsers fetch them again after a change.
 - **`404.html`:** sends old phpBB links (`viewtopic.php?p=…&t=…&start=…`,
   `viewforum.php?f=…`, `memberlist.php?…u=…`) to the right page. It uses
   `post-index/<id / 1000>.json` to find a post's topic and page. GitHub

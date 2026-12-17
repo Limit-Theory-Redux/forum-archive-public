@@ -1,12 +1,64 @@
 {% extends "base.html" %}
 {% block title %}Search · {{ site.title }} archive{% endblock %}
-{% block head %}<link rel="stylesheet" href="{{ url('pagefind/pagefind-ui.css') }}">
-<meta name="robots" content="noindex">{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
 {% block header_search %}{% endblock %}
 {% block content %}
-<h1 class="search-title">Search the archive</h1>
-<div id="search" class="pagefind-host"></div>
+<h1 class="sr-only">Search the archive</h1>
+<form id="search-form" class="search-main" role="search" action="{{ url('search/') }}" method="get">
+<label class="sr-only" for="search-q">Search the archive</label>
+<div class="search-field">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+<input id="search-q" name="q" type="search" placeholder="Search posts and topics" autocomplete="off">
+</div>
+<button class="button" type="submit">Search</button>
+</form>
+<div id="search" class="search-layout" hidden>
+<aside class="search-filters" aria-label="Filters">
+<details id="filters-box" class="filters-box" open>
+<summary>Filters <span id="filters-on" class="filters-on"></span></summary>
+<div class="filters-body">
+<fieldset class="filter">
+<legend class="filter-title">Forum</legend>
+<div id="forum-list" class="filter-list"></div>
+<button id="forum-more" type="button" class="link-button" hidden></button>
+</fieldset>
+<fieldset class="filter">
+<legend class="filter-title">Year</legend>
+<div id="year-list" class="year-chips"></div>
+</fieldset>
+<div id="author-filter" class="filter" hidden>
+<label class="filter-title" for="author">Author</label>
+<input id="author" class="text-input" type="text" list="author-names" autocomplete="off" placeholder="Any author">
+<datalist id="author-names"></datalist>
+<p class="hint">Members who chose to show their name.</p>
+</div>
+</div>
+</details>
+</aside>
+<section class="search-results" aria-label="Results">
+<div class="results-head">
+<div>
+<h2 id="results-count" class="results-count" aria-live="polite"></h2>
+<p id="results-range" class="muted small"></p>
+</div>
+<div class="results-controls">
+<div class="segmented" role="group" aria-label="Show">
+<button type="button" data-view="topics" aria-pressed="true">Topics</button>
+<button type="button" data-view="posts" aria-pressed="false">Posts</button>
+</div>
+<label class="sort">Sort
+<select id="sort">
+<option value="">Best match</option>
+<option value="new">Newest first</option>
+<option value="old">Oldest first</option>
+</select>
+</label>
+</div>
+</div>
+<div id="results" class="results"></div>
+<nav id="result-pages" class="pages" aria-label="Result pages"></nav>
+</section>
+</div>
 <noscript><p>Search needs JavaScript. You can still <a href="{{ url('') }}#forums">browse the forums</a>.</p></noscript>
-<script src="{{ url('pagefind/pagefind-ui.js') }}"></script>
-<script src="{{ url('static/search.js') }}"></script>
+<script src="{{ asset('search.js') }}"></script>
 {% endblock %}

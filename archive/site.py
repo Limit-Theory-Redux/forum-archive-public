@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import shutil
 from dataclasses import dataclass, field
@@ -76,6 +77,7 @@ class SiteBuilder:
         self.env.filters.update(date=fmt_date, datetime=fmt_datetime, number=lambda n: f"{n:,}")
         self.env.globals.update(
             url=self.url,
+            asset=self.asset,
             links=self.links,
             site=config,
             archive=archive,
@@ -85,6 +87,7 @@ class SiteBuilder:
         )
         self.pages: list[str] = []  # the pages listed in the sitemap
         self.written = 0
+        self.asset_urls: dict[str, str] = {}
 
     def with_subforums(self, forum_ids: frozenset[int]) -> set[int]:
         """The given forums and every forum below them."""
@@ -96,6 +99,14 @@ class SiteBuilder:
     def url(self, path: str) -> str:
         """A link to a site path, under the configured base path."""
         return self.config.base_path + path
+
+    def asset(self, path: str) -> str:
+        """A link to a file in static/, with a hash of its contents, so a
+        browser fetches it again after a change instead of using its cache."""
+        if path not in self.asset_urls:
+            digest = hashlib.sha256((ROOT / "static" / path).read_bytes()).hexdigest()[:10]
+            self.asset_urls[path] = f"{self.url('static/' + path)}?v={digest}"
+        return self.asset_urls[path]
 
     def absolute(self, path: str) -> str:
         return self.config.site_url.rstrip("/") + self.url(path) if self.config.site_url else ""

@@ -27,7 +27,7 @@
 {% set post = view.post %}
 {% set user = view.user %}
 <article class="post{% if view.removed %} post-removed{% endif %}">
-<h2 class="sr-only" id="p{{ post.id }}">#{{ post.number }}{% if not view.removed %} by {{ user.name }}{% endif %}</h2>
+<h2 class="sr-only" id="p{{ post.id }}">#{{ post.number }}{% if not view.removed %} by {{ user.name }}{% endif %} · {{ post.time | date }}</h2>
 {% if view.removed %}
 <div class="author" data-pagefind-ignore><div class="avatar avatar-removed" aria-hidden="true"></div><span class="muted small">Removed</span></div>
 <div class="post-main" data-pagefind-ignore>

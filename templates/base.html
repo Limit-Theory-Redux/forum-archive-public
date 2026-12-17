@@ -8,7 +8,7 @@
 {% if canonical %}<link rel="canonical" href="{{ canonical }}">{% endif %}
 {% if unlisted %}<meta name="robots" content="noindex">{% endif %}
 <link rel="icon" href="{{ url('static/icon.svg') }}" type="image/svg+xml">
-<link rel="stylesheet" href="{{ url('static/site.css') }}">
+<link rel="stylesheet" href="{{ asset('site.css') }}">
 {% block head %}{% endblock %}
 </head>
 <body>
@@ -41,6 +41,6 @@
 <span><a href="{{ url('') }}#about">Remove a post</a> · <a href="https://github.com/Limit-Theory-Redux">Limit Theory Redux on GitHub</a></span>
 </div>
 </footer>
-<script src="{{ url('static/site.js') }}" defer></script>
+<script src="{{ asset('site.js') }}" defer></script>
 </body>
 </html>
