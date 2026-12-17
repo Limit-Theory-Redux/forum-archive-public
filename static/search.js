@@ -1,11 +1,15 @@
 // The search page. Runs Pagefind's search API and shows the results as a
 // compact list: one row per topic, or one line per matching post, for 50
-// matching pages per screen. The query, filters, sort, view and screen are
-// kept in the address, so a search can be linked.
+// matching pages per screen, or 200 when only one member's posts count. The
+// query, filters, sort, view and screen are kept in the address, so a search
+// can be linked.
 (function () {
   "use strict";
 
   var PER_SCREEN = 50;
+  // Most pages a member posted on match only in other members' posts, so a
+  // screen of their own posts takes more pages to fill.
+  var PER_AUTHOR_SCREEN = 200;
   var FORUMS_SHOWN = 6;
   var POSTS_SHOWN = 10;
   // The hidden heading each post starts with, "#17 by Name · 14 Jan 2014."
@@ -126,6 +130,10 @@
   // match as well, only that member's own posts count as matches.
   function onlyAuthor() {
     return Boolean(state.author && state.q.trim());
+  }
+
+  function perScreen() {
+    return onlyAuthor() ? PER_AUTHOR_SCREEN : PER_SCREEN;
   }
 
   function postsOf(page) {
@@ -417,9 +425,10 @@
     var response = await pagefind.search(term || null, options);
     if (token !== run) { return; }
     var total = response.results.length;
-    var screens = Math.max(1, Math.ceil(total / PER_SCREEN));
-    var start = (Math.min(state.page, screens) - 1) * PER_SCREEN;
-    var pages = await Promise.all(response.results.slice(start, start + PER_SCREEN).map(function (r) { return r.data(); }));
+    var size = perScreen();
+    var screens = Math.max(1, Math.ceil(total / size));
+    var start = (Math.min(state.page, screens) - 1) * size;
+    var pages = await Promise.all(response.results.slice(start, start + size).map(function (r) { return r.data(); }));
     if (token !== run) { return; }
     renderFilters(response.filters || {});
     renderResults(pages, total, start);
